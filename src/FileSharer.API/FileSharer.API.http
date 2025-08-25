@@ -1,0 +1,6 @@
+@FileSharer.API_HostAddress = http://localhost:5291
+
+GET {{FileSharer.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
