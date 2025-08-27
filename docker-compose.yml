@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  filesharer-api:
+    container_name: filesharer-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:8080"
+    env_file:
+      - .env
+    depends_on:
+      postgres-db: 
+        condition: service_healthy
+
+  postgres-db:
+    container_name: postgres-db
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d FileSharerDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
