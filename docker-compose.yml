@@ -29,5 +29,18 @@ services:
       timeout: 5s
       retries: 5
 
+  minio:
+    container_name: minio
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    env_file:
+      - .env
+    command: server /data --console-address ":9001"
+
 volumes:
   postgres-data:
+  minio-data:
