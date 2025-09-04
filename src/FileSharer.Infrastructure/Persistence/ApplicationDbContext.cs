@@ -10,6 +10,8 @@ public class ApplicationDbContext : IdentityDbContext<User>
             : base(options)
     { }
 
+    public DbSet<FileMetadata> Files { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
