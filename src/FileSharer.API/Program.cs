@@ -1,6 +1,9 @@
 using System.Text;
+using Amazon.S3;
+using FileSharer.Application.Common.Interfaces;
 using FileSharer.Domain.Entities;
 using FileSharer.Infrastructure.Persistence;
+using FileSharer.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +46,22 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var config = new AmazonS3Config
+    {
+        ServiceURL = configuration["S3:ServiceURL"],
+        ForcePathStyle = true
+    };
+    var credentials = new Amazon.Runtime.BasicAWSCredentials(
+        configuration["S3:AccessKey"],
+        configuration["S3:SecretKey"]
+    );
+    return new AmazonS3Client(credentials, config);
+});
+
+builder.Services.AddScoped<IFileStorageService, S3StorageService>();
+
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -73,6 +92,33 @@ try
 catch (Exception ex)
 {
     Console.WriteLine($"--> An error occured while applying database migrations: {ex.Message}");
+}
+
+try
+{
+    var s3Client = app.Services.GetRequiredService<IAmazonS3>();
+    var bucketName = configuration["S3:BucketName"];
+
+    var bucketExists = await Amazon.S3.Util.AmazonS3Util.DoesS3BucketExistV2Async(s3Client, bucketName);
+    if (!bucketExists)
+    {
+        Console.WriteLine($"S3 bucket '{bucketName}' not found. Creating...");
+
+        var putBucketRequest = new Amazon.S3.Model.PutBucketRequest
+        {
+            BucketName = bucketName,
+            UseClientRegion = true
+        };
+        await s3Client.PutBucketAsync(putBucketRequest);
+        Console.WriteLine($"S3 bucket '{bucketName}' created successfully.");
+    }
+    else
+    {
+        Console.WriteLine($"S3 bucket already exists.");
+    }
+}
+catch (Exception ex) {
+    Console.WriteLine($"Error initializing S3 bucket: {ex.Message}");
 }
 
 await app.RunAsync();
