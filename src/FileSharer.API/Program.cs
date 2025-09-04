@@ -1,9 +1,14 @@
 using System.Text;
+<<<<<<< HEAD
 using Amazon.S3;
 using FileSharer.Application.Common.Interfaces;
 using FileSharer.Domain.Entities;
 using FileSharer.Infrastructure.Persistence;
 using FileSharer.Infrastructure.Services;
+=======
+using FileSharer.Domain.Entities;
+using FileSharer.Infrastructure.Persistence;
+>>>>>>> e2f332017b5bc10cdea0c2cf541d042295c561ce
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +51,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+<<<<<<< HEAD
 builder.Services.AddSingleton<IAmazonS3>(sp =>
 {
     var config = new AmazonS3Config
@@ -62,6 +68,8 @@ builder.Services.AddSingleton<IAmazonS3>(sp =>
 
 builder.Services.AddScoped<IFileStorageService, S3StorageService>();
 
+=======
+>>>>>>> e2f332017b5bc10cdea0c2cf541d042295c561ce
 builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
@@ -94,6 +102,7 @@ catch (Exception ex)
     Console.WriteLine($"--> An error occured while applying database migrations: {ex.Message}");
 }
 
+<<<<<<< HEAD
 try
 {
     var s3Client = app.Services.GetRequiredService<IAmazonS3>();
@@ -121,4 +130,6 @@ catch (Exception ex) {
     Console.WriteLine($"Error initializing S3 bucket: {ex.Message}");
 }
 
+=======
+>>>>>>> e2f332017b5bc10cdea0c2cf541d042295c561ce
 await app.RunAsync();
