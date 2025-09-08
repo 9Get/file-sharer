@@ -1,15 +1,12 @@
-using FileSharer.Application.Common.Interfaces;
 using FileSharer.Application.Files.Commands.DeleteFile;
 using FileSharer.Application.Files.Commands.UploadFile;
 using FileSharer.Application.Files.Queries.DownloadFile;
 using FileSharer.Application.Files.Queries.GetUserFiles;
 using FileSharer.Domain.Entities;
-using FileSharer.Infrastructure.Persistence;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace FileSharer.API.Controllers;
 
@@ -51,19 +48,14 @@ public class FilesController : ControllerBase
             return Unauthorized();
         }
 
-        try
-        {
-            var query = new DownloadFileQuery { FileId = id, UserId = user.Id };
-            var result = await _mediator.Send(query);
+        var query = new DownloadFileQuery { FileId = id, UserId = user.Id };
+        var result = await _mediator.Send(query);
 
-            return new FileStreamResult(result.FileStream, result.ContentType)
-            {
-                FileDownloadName = result.FileName
-            };
-        }
-        catch (Exception ex) {
-            return NotFound(ex.Message);
-        }
+        return new FileStreamResult(result.FileStream, result.ContentType)
+        {
+            FileDownloadName = result.FileName
+        };
+
     }
 
     [HttpPost("upload")]
@@ -103,19 +95,14 @@ public class FilesController : ControllerBase
             return Unauthorized();
         }
 
-        try
-        {
-            var command = new DeleteFileCommand { FileId = id, UserId = user.Id };
-            await _mediator.Send(command);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            return NotFound(ex.Message);
-        }
+        var command = new DeleteFileCommand { FileId = id, UserId = user.Id };
+        await _mediator.Send(command);
+
+        return NoContent();
     }
 
-    private async Task<User?> GetCurrentUserAsync() {
+    private async Task<User?> GetCurrentUserAsync()
+    {
         return await _userManager.FindByNameAsync(User.Identity!.Name!);
     }
 }

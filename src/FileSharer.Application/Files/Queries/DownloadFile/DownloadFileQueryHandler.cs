@@ -1,3 +1,4 @@
+using FileSharer.Application.Common.Exceptions;
 using FileSharer.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ public class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery, FileD
 
         if (fileMetadata == null)
         {
-            throw new Exception("File not found or user does not have permission.");
+            throw new NotFoundException("File", request.FileId);
         }
 
         var fileStream = await _fileStorageService.DownloadFileAsync(fileMetadata.StoredFileName, cancellationToken);
