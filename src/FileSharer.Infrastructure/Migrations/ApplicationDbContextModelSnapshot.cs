@@ -35,6 +35,9 @@ namespace FileSharer.Infrastructure.Migrations
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -42,6 +45,9 @@ namespace FileSharer.Infrastructure.Migrations
                     b.Property<string>("OwnerId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("PublicShareToken")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("StoredFileName")
                         .IsRequired()

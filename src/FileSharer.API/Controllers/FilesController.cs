@@ -1,4 +1,7 @@
+using System.Net.Mime;
+using FileSharer.Application.Files.Commands.CreateShareLink;
 using FileSharer.Application.Files.Commands.DeleteFile;
+using FileSharer.Application.Files.Commands.RevokeShareLink;
 using FileSharer.Application.Files.Commands.UploadFile;
 using FileSharer.Application.Files.Queries.DownloadFile;
 using FileSharer.Application.Files.Queries.GetUserFiles;
@@ -51,10 +54,30 @@ public class FilesController : ControllerBase
         var query = new DownloadFileQuery { FileId = id, UserId = user.Id };
         var result = await _mediator.Send(query);
 
-        return new FileStreamResult(result.FileStream, result.ContentType)
+        var isInlineContentType = result.ContentType.StartsWith("image/") ||
+                                  result.ContentType.StartsWith("video/") ||
+                                  result.ContentType.StartsWith("ausio/") ||
+                                  result.ContentType == "application/pdf" ||
+                                  result.ContentType.StartsWith("text/");
+
+        if (isInlineContentType)
         {
-            FileDownloadName = result.FileName
-        };
+            var contentDisposition = new ContentDisposition
+            {
+                FileName = result.FileName,
+                Inline = true,
+            };
+            Response.Headers.Append("Content-Disposition", contentDisposition.ToString());
+
+            return new FileStreamResult(result.FileStream, result.ContentType);
+        }
+        else
+        {
+            return new FileStreamResult(result.FileStream, result.ContentType)
+            {
+                FileDownloadName = result.FileName
+            };
+        }
 
     }
 
@@ -96,6 +119,36 @@ public class FilesController : ControllerBase
         }
 
         var command = new DeleteFileCommand { FileId = id, UserId = user.Id };
+        await _mediator.Send(command);
+
+        return NoContent();
+    }
+
+    [HttpPost("{id}/share")]
+    public async Task<IActionResult> CreateShareLink(Guid id)
+    {
+        var user = await GetCurrentUserAsync();
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+        var command = new CreateShareLinkCommand(id, user.Id);
+        var publicUrl = await _mediator.Send(command);
+
+        return Ok(new { PublicUrl = publicUrl });
+    }
+
+    [HttpDelete("{id}/share")]
+    public async Task<IActionResult> RevokeShareLink(Guid id)
+    {
+        var user = await GetCurrentUserAsync();
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+        var command = new RevokeShareLinkCommand(id, user.Id);
         await _mediator.Send(command);
 
         return NoContent();

@@ -21,4 +21,7 @@ public class FileMetadata
 
     public string OwnerId { get; set; } = string.Empty;
     public User? Owner { get; set; }
+
+    public bool IsPublic { get; set; } = false;
+    public Guid? PublicShareToken { get; set; }
 }
