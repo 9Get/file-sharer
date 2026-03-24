@@ -26,6 +26,14 @@ try
         .WriteTo.Console()
     );
 
+    builder.Services.AddCors(options => {
+    options.AddDefaultPolicy(policy => {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
     var configuration = builder.Configuration;
 
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -101,6 +109,8 @@ try
     }
 
     app.UseHttpsRedirection();
+
+    app.UseCors();
 
     app.UseMiddleware<ExceptionHandlerMiddleware>();
 
