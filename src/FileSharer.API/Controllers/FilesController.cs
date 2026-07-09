@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using System.Security.Claims;
 using FileSharer.Application.Files.Commands.CreateShareLink;
 using FileSharer.Application.Files.Commands.DeleteFile;
 using FileSharer.Application.Files.Commands.RevokeShareLink;
@@ -45,7 +46,7 @@ public class FilesController : ControllerBase
     [HttpGet("{id}/download")]
     public async Task<IActionResult> DownloadFile(Guid id)
     {
-        var user = await _userManager.FindByNameAsync(User.Identity!.Name!);
+        var user = await GetCurrentUserAsync();
         if (user == null)
         {
             return Unauthorized();
@@ -89,7 +90,7 @@ public class FilesController : ControllerBase
             return BadRequest("File is not selected or empty.");
         }
 
-        var user = await _userManager.FindByNameAsync(User.Identity!.Name!);
+        var user = await GetCurrentUserAsync();
         if (user == null)
         {
             return Unauthorized();
@@ -156,6 +157,13 @@ public class FilesController : ControllerBase
 
     private async Task<User?> GetCurrentUserAsync()
     {
-        return await _userManager.FindByNameAsync(User.Identity!.Name!);
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return null;
+        }
+
+        return await _userManager.FindByIdAsync(userId);
     }
 }

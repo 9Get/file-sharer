@@ -22,15 +22,16 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, AuthRespons
 
     public async Task<AuthResponseDto> Handle(LoginUserQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByNameAsync(request.Username);
+        var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
         {
-            throw new UnauthorizedAccessException("Invalid username or password.");
+            throw new UnauthorizedAccessException("Invalid email or password.");
         }
 
         var authClaims = new List<Claim>
         {
-            new (ClaimTypes.Name, user.UserName!),
+            new (ClaimTypes.Email, user.Email!),
+            new (ClaimTypes.NameIdentifier, user.Id),
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
