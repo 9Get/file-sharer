@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using FileSharer.Application.Common.Interfaces;
+using FileSharer.Infrastructure.Services;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -40,7 +42,8 @@ try
         options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
     builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
-
+    builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+    
     builder.Services.AddIdentity<User, IdentityRole>(options =>
     {
         options.Password.RequireDigit = true;

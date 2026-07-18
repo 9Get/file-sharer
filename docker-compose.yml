@@ -41,6 +41,15 @@ services:
       - .env
     command: server /data --console-address ":9001"
 
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    env_file:
+      - .env
+
 volumes:
   postgres-data:
   minio-data:

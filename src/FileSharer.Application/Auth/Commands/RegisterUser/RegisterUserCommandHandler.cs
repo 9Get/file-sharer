@@ -19,22 +19,22 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand>
 
     public async Task Handle(RegisterUserCommand request, CancellationToken cancellationToken)
     {
-        var userExists = await _userManager.FindByNameAsync(request.Username);
-        if (userExists != null)
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user == null)
         {
-            throw new ConflictException($"User with name '{request.Username}' already exists.");
+            _logger.LogWarning("Password reset requested for non-existent email: {Email}", request.Email);
+            return;
         }
 
-        var user = new User { Email = request.Email, UserName = request.Username };
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
 
-        if (!result.Succeeded)
-        {
-            var errors = string.Join("\n", result.Errors.Select(e => e.Description));
+        // Внимание: URL захардкожен для локальной разработки. В проде он должен браться из конфига.
+        var resetLink = $"http://localhost:5173/reset-password?token={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(user.Email)}";
 
-            throw new ValidationException($"User creation failed: {errors}");
-        }
-
-        _logger.LogInformation("New user registered. Username: {UserName}, UserId: {UserId}", user.UserName, user.Id);
+        // ИМИТАЦИЯ ОТПРАВКИ ПИСЬМА (Выводим в консоль)
+        _logger.LogInformation("===============================================");
+        _logger.LogInformation("EMAIL MOCK: Password Reset Link for {Email}", user.Email);
+        _logger.LogInformation(resetLink);
+        _logger.LogInformation("===============================================");
     }
 }
