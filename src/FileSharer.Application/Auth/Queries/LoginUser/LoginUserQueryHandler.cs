@@ -28,6 +28,10 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, AuthRespons
             throw new UnauthorizedAccessException("Invalid email or password.");
         }
 
+        var expiryTime = request.RememberMe
+        ? DateTime.UtcNow.AddDays(30) 
+        : DateTime.UtcNow.AddHours(24);
+
         var authClaims = new List<Claim>
         {
             new (ClaimTypes.Email, user.Email!),
@@ -35,7 +39,7 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, AuthRespons
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
-        var token = GetToken(authClaims);
+        var token = GetToken(authClaims, expiryTime);
 
         return new AuthResponseDto(
             new JwtSecurityTokenHandler().WriteToken(token),
@@ -43,16 +47,16 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, AuthRespons
         );
     }
 
-    private JwtSecurityToken GetToken(List<Claim> authClaims)
+    private JwtSecurityToken GetToken(List<Claim> authClaims, DateTime expires)
     {
         var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]!));
 
         return new JwtSecurityToken(
             issuer: _configuration["JWT:ValidIssuer"],
             audience: _configuration["JWT:ValidAudience"],
-            expires: DateTime.Now.AddHours(3),
+            expires: expires,
             claims: authClaims,
             signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
-        ); 
+        );
     }
 }
