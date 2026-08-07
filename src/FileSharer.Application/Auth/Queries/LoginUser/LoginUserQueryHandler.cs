@@ -36,6 +36,7 @@ public class LoginUserQueryHandler : IRequestHandler<LoginUserQuery, AuthRespons
         {
             new (ClaimTypes.Email, user.Email!),
             new (ClaimTypes.NameIdentifier, user.Id),
+            new (ClaimTypes.Name, user.UserName!),
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
