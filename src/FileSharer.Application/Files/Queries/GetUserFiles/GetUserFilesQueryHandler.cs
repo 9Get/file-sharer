@@ -23,7 +23,8 @@ public class GetUserFilesQueryHandler : IRequestHandler<GetUserFilesQuery, List<
                 OriginalFileName = f.OriginalFileName,
                 ContentType = f.ContentType,
                 FileSize = f.FileSize,
-                UploadDate = f.UploadDate
+                UploadDate = f.UploadDate,
+                IsPublic = f.IsPublic
             })
             .OrderByDescending(f => f.UploadDate)
             .ToListAsync(cancellationToken);
