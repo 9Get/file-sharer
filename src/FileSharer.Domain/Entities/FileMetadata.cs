@@ -24,4 +24,7 @@ public class FileMetadata
 
     public bool IsPublic { get; set; } = false;
     public Guid? PublicShareToken { get; set; }
+
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; } = null;
 }

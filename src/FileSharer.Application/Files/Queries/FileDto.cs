@@ -7,4 +7,5 @@ public class FileDto
     public string ContentType { get; set; } = string.Empty;
     public long FileSize { get; set; }
     public DateTime UploadDate { get; set; }
+    public bool IsPublic { get; set; }
 }
