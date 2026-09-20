@@ -2,9 +2,12 @@ using System.Net.Mime;
 using System.Security.Claims;
 using FileSharer.Application.Files.Commands.CreateShareLink;
 using FileSharer.Application.Files.Commands.DeleteFile;
+using FileSharer.Application.Files.Commands.PermanentDeleteFile;
+using FileSharer.Application.Files.Commands.RestoreFile;
 using FileSharer.Application.Files.Commands.RevokeShareLink;
 using FileSharer.Application.Files.Commands.UploadFile;
 using FileSharer.Application.Files.Queries.DownloadFile;
+using FileSharer.Application.Files.Queries.GetTrashFiles;
 using FileSharer.Application.Files.Queries.GetUserFiles;
 using FileSharer.Domain.Entities;
 using MediatR;
@@ -165,5 +168,50 @@ public class FilesController : ControllerBase
         }
 
         return await _userManager.FindByIdAsync(userId);
+    }
+    
+    [HttpGet("trash")]
+    public async Task<IActionResult> GetTrashFiles()
+    {
+        var user = await GetCurrentUserAsync();
+
+        if (user == null) 
+        {
+            return Unauthorized();
+        }
+
+        var result = await _mediator.Send(new GetTrashFilesQuery(user.Id));
+
+        return Ok(result);
+    }
+
+    [HttpPost("{id}/restore")]
+    public async Task<IActionResult> RestoreFile(Guid id)
+    {
+        var user = await GetCurrentUserAsync();
+
+        if (user == null) 
+        {
+            return Unauthorized();
+        }
+
+        await _mediator.Send(new RestoreFileCommand(id, user.Id));
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id}/permanent")]
+    public async Task<IActionResult> PermanentDelete(Guid id)
+    {
+        var user = await GetCurrentUserAsync();
+
+        if (user == null) 
+        {
+            return Unauthorized();
+        }
+
+        await _mediator.Send(new PermanentDeleteFileCommand(id, user.Id));
+
+        return NoContent();
     }
 }

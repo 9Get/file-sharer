@@ -21,19 +21,18 @@ public class DeleteFileCommandHandler : IRequestHandler<DeleteFileCommand>
 
     public async Task Handle(DeleteFileCommand request, CancellationToken cancellationToken)
     {
-        var fileMetadata = await _context.Files.FirstOrDefaultAsync(f => f.Id == request.FileId && f.OwnerId == request.UserId);
+        var fileMetadata = await _context.Files.FirstOrDefaultAsync(f => f.Id == request.FileId && f.OwnerId == request.UserId, cancellationToken);
 
         if (fileMetadata == null)
         {
             throw new NotFoundException("File", request.FileId);
         }
 
-        await _fileStorageService.DeleteFileAsync(fileMetadata.StoredFileName, cancellationToken);
-
-        _context.Files.Remove(fileMetadata);
+        fileMetadata.IsDeleted = true;
+        fileMetadata.DeletedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("File deleted. FileId: {FileIf}, OwnerId: {OwnerId}", request.FileId, request.UserId);
+        _logger.LogInformation("File moved to trash. FileId: {FileId}, OwnerId: {OwnerId}", request.FileId, request.UserId);
     }
 }

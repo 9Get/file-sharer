@@ -16,7 +16,7 @@ public class GetUserFilesQueryHandler : IRequestHandler<GetUserFilesQuery, List<
     public async Task<List<FileDto>> Handle(GetUserFilesQuery request, CancellationToken cancellationToken)
     {
         var files = await _context.Files
-            .Where(f => f.OwnerId == request.UserId)
+            .Where(f => f.OwnerId == request.UserId && f.IsDeleted == false)
             .Select(f => new FileDto
             {
                 Id = f.Id,
